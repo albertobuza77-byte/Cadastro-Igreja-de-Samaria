@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro Igreja Samaria</title>
+
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .container{
+            display: flex;
+            gap: 20px;
+        }
+
+    
+        .formulario{
+            width: 65%;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1{
+            color: #1e3a8a;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        p{
+            margin-bottom: 20px;
+            color: #555;
+            text-align: center;
+        }
+
+        form{
+            display: flex;
+            flex-direction: column;
+        }
+
+        label{
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        input, select{
+            margin-top: 5px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus, select:focus{
+            border-color: #2563eb;
+        }
+
+        button{
+            margin-top: 20px;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover{
+            background: #1d4ed8;
+        }
+
+        /* LISTA */
+        .lista{
+            width: 35%;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .lista h2{
+            margin-bottom: 15px;
+            color: #1e3a8a;
+        }
+
+        .membro{
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .membro p{
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .btnExcluir{
+            margin-top: 10px;
+            background: crimson;
+            border: none;
+            color: white;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btnExcluir:hover{
+            background: darkred;
+        }
+
+        footer{
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        @media(max-width: 900px){
+            .container{
+                flex-direction: column;
+            }
+
+            .formulario,
+            .lista{
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- FORMULÁRIO -->
+        <div class="formulario">
+            <h1>Menu Principal</h1>
+            <p>Cadastro de Jovens Adultos da Igreja de Samaria</p>
+
+            <form id="formCadastro">
+
+                <label>Nome</label>
+                <input type="text" id="nome" placeholder="Digite o seu nome" required>
+
+                <label>Endereço</label>
+                <input type="text" id="endereco" placeholder="Digite o seu endereço" required>
+
+                <label>Telefone</label>
+                <input type="text" id="telefone" placeholder="+244..." required>
+
+                <label>Data de nascimento</label>
+                <input type="date" id="dataNascimento" required>
+
+                <label>Batizado</label>
+                <input type="text" id="batizado" placeholder="Sim ou Não">
+
+                <label>Classe</label>
+                <select id="classe">
+                    <option>Ebenezer</option>
+                    <option>Monte Sinai</option>
+                    <option>Israel</option>
+                    <option>Noemia</option>
+                    <option>Belém</option>
+                    <option>Josué</option>
+                    <option>Rev. Manuel de Carvalho</option>
+                    <option>Neemias</option>
+                </select>
+
+                <button type="submit">
+                    Cadastrar Membro
+                </button>
+
+            </form>
+        </div>
+
+        <!-- LISTA -->
+        <div class="lista">
+            <h2>Membros Cadastrados</h2>
+
+            <div id="listaMembros"></div>
+        </div>
+
+    </div>
+
+    <footer>
+        @ Onze
+    </footer>
+
+    <script>
+
+        const form = document.getElementById("formCadastro");
+        const listaMembros = document.getElementById("listaMembros");
+
+        // CARREGAR DADOS
+        let membros = JSON.parse(localStorage.getItem("membros")) || [];
+
+        mostrarMembros();
+
+        form.addEventListener("submit", function(e){
+            e.preventDefault();
+
+            const membro = {
+                nome: document.getElementById("nome").value,
+                endereco: document.getElementById("endereco").value,
+                telefone: document.getElementById("telefone").value,
+                dataNascimento: document.getElementById("dataNascimento").value,
+                batizado: document.getElementById("batizado").value,
+                classe: document.getElementById("classe").value
+            };
+
+            membros.push(membro);
+
+            localStorage.setItem("membros", JSON.stringify(membros));
+
+            mostrarMembros();
+
+            form.reset();
+        });
+
+        function mostrarMembros(){
+
+            listaMembros.innerHTML = "";
+
+            membros.forEach((membro, index) => {
+
+                listaMembros.innerHTML += `
+                    <div class="membro">
+                        <p><strong>Nome:</strong> ${membro.nome}</p>
+                        <p><strong>Endereço:</strong> ${membro.endereco}</p>
+                        <p><strong>Telefone:</strong> ${membro.telefone}</p>
+                        <p><strong>Nascimento:</strong> ${membro.dataNascimento}</p>
+                        <p><strong>Batizado:</strong> ${membro.batizado}</p>
+                        <p><strong>Classe:</strong> ${membro.classe}</p>
+
+                        <button class="btnExcluir" onclick="excluirMembro(${index})">
+                            Excluir
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function excluirMembro(index){
+
+            membros.splice(index, 1);
+
+            localStorage.setItem("membros", JSON.stringify(membros));
+
+            mostrarMembros();
+        }
+
+    </script>
+
+</body>
+</html>
